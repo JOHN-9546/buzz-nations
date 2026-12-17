@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Buzz Nations</title>
+<meta name="claude:search" content="Buzz Nations is a phone-style world news app prototype. Pick a region, read the feed, and turn on alerts to see news pop-ups slide in like phone notifications. Uses sample stories for demonstration. Similar to a news alert app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap">
+<style>
+:root{
+  --bg:#f3f5f0;--surface:#fff;--surface-2:#edf1eb;--ink:#17231f;--muted:#66756f;
+  --line:#dde5df;--accent:#ffd84d;--accent-ink:#17231f;--shadow:0 14px 34px rgba(31,48,40,.08);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{--bg:#111916;--surface:#18231f;--surface-2:#202e29;--ink:#edf4ef;--muted:#a2b1aa;--line:#30423b;--shadow:0 14px 34px rgba(0,0,0,.22);color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.4;transition:background .25s,color .25s}
+button,input{font:inherit}
+button{color:inherit}
+.app{max-width:1120px;margin:0 auto;padding:18px 22px 48px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:800;letter-spacing:-.04em}
+.brand-mark{width:42px;height:42px;border-radius:14px;background:var(--accent);display:grid;place-items:center;color:var(--accent-ink);transform:rotate(-4deg);box-shadow:0 6px 14px rgba(255,216,77,.28)}
+.brand-mark svg{width:23px;height:23px}
+.header-actions{display:flex;align-items:center;gap:8px}
+.icon-btn,.alerts{height:42px;border:1px solid var(--line);background:var(--surface);border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:.2s ease}
+.icon-btn{width:42px;padding:0}.icon-btn:hover,.alerts:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.icon-btn svg{width:18px;height:18px}
+.alerts{gap:8px;padding:0 15px;font-weight:800;font-size:13px}.alerts[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.alert-dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}.alerts[aria-pressed="true"] .alert-dot{background:#1f7a52;box-shadow:0 0 0 4px rgba(31,122,82,.12)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px;margin-bottom:18px}
+.search-wrap{position:relative}.search-wrap svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:19px;height:19px;color:var(--muted)}
+.search{width:100%;height:54px;border:1px solid var(--line);background:var(--surface);border-radius:16px;color:var(--ink);padding:0 18px 0 46px;outline:none;box-shadow:var(--shadow)}
+.search:focus{border-color:var(--ink)}
+.region-pick{height:54px;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}.region-pick label{font-size:12px;color:var(--muted);font-weight:700}.region-pick select{border:0;background:transparent;color:var(--ink);font-weight:800;outline:none;max-width:180px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;margin-bottom:2px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:800;font-size:13px;padding:8px 15px;border-radius:999px;cursor:pointer}.chip:hover{border-color:var(--ink)}.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.section-head{display:flex;align-items:end;justify-content:space-between;margin:14px 0 10px}.section-head h1{font-size:21px;line-height:1;margin:0;letter-spacing:-.03em}.section-head p{margin:0;color:var(--muted);font-size:13px}
+.feed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.story{position:relative;display:block;width:100%;min-height:148px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px;color:inherit;cursor:pointer;box-shadow:0 4px 18px rgba(31,48,40,.025);transition:.22s ease;overflow:hidden}
+.story:before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:4px;border-radius:0 4px 4px 0;background:var(--c)}
+.story:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--c) 55%,var(--line))}
+.meta{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin:0 0 9px;padding-left:4px}.meta .flag{font-size:17px}.region-name{font-weight:800;color:var(--ink)}.meta-time{margin-left:auto}.new{background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:900;padding:2px 8px;border-radius:999px}
+.story h2{font-size:18px;line-height:1.22;margin:0;padding-left:4px;letter-spacing:-.02em}.story p{margin:9px 0 0 4px;font-size:14px;color:var(--muted);max-height:0;opacity:0;overflow:hidden;transition:.25s ease}.story.open p{max-height:100px;opacity:1}
+.save{position:absolute;right:10px;bottom:9px;width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;opacity:0;transition:.2s}.story:hover .save,.save.active{opacity:1}.save.active{color:var(--ink);background:var(--accent)}.save svg{width:16px;height:16px}
+.empty{grid-column:1/-1;text-align:center;padding:70px 20px;border:1px dashed var(--line);border-radius:18px;color:var(--muted)}
+.toast{position:fixed;z-index:30;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translate(-50%,-160%) scale(.96);width:min(92vw,470px);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:18px;padding:12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 18px 45px rgba(20,35,29,.22);transition:.45s cubic-bezier(.2,1.4,.4,1);text-align:left;cursor:pointer}.toast.show{transform:translate(-50%,0) scale(1)}.toast .ic{width:42px;height:42px;border-radius:12px;background:var(--surface-2);display:grid;place-items:center;font-size:22px}.toast-copy{min-width:0}.toast b{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.toast span:last-child{display:block;font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media(max-width:760px){.app{padding:14px 14px 36px}.hero{grid-template-columns:1fr}.region-pick{display:none}.feed{grid-template-columns:1fr}.brand{font-size:20px}.brand-mark{width:38px;height:38px}.alerts{width:42px;padding:0}.alerts span:last-child{display:none}.story{min-height:138px}.section-head p{display:none}}
+@media(max-width:390px){.app{padding-left:10px;padding-right:10px}.brand{gap:7px}.story h2{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<button class="toast" id="toast" aria-live="polite" aria-label="Latest news alert"><span class="ic" id="tIc"></span><span class="toast-copy"><b id="tMeta"></b><span id="tHead"></span></span></button>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 9h8M8 13h5"/><path d="M6 3h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5l-5 4v-4H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z"/></svg></span><span>Buzz Nations</span></div>
+    <div class="header-actions">
+      <button class="icon-btn" id="theme" aria-label="Switch to dark theme" title="Change theme">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg>
+      </button>
+      <button class="alerts" id="alerts" aria-pressed="false"><span class="alert-dot"></span><span id="alertText">Alerts off</span></button>
+    </div>
+  </header>
+
+  <section class="hero" aria-label="News controls">
+    <div class="search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input class="search" id="search" type="search" placeholder="Search stories, countries, topics…" aria-label="Search stories"></div>
+    <div class="region-pick"><label for="regionSelect">REGION</label><select id="regionSelect" aria-label="Select region"></select></div>
+  </section>
+
+  <nav class="chips" id="chips" aria-label="Region filters"></nav>
+  <div class="section-head"><h1 id="feedTitle">Around the world</h1><p id="storyCount"></p></div>
+  <main class="feed" id="feed"></main>
+</div>
+<script>
+var S=[
+  {r:"Africa",f:"🇰🇪",c:"#e4572e",t:"Coastal ports report record container traffic",b:"Harbour operators say faster customs checks are cutting waiting times for ships.",time:"12 min ago"},
+  {r:"Europe",f:"🇫🇷",c:"#3a7ca5",t:"High-speed rail operators add night routes across borders",b:"New sleeper services link several capitals for the winter travel season.",time:"18 min ago"},
+  {r:"Asia",f:"🇯🇵",c:"#7b4b94",t:"Cities test self-driving shuttles on public roads",b:"Pilot programmes run on fixed loops with safety staff on board.",time:"24 min ago"},
+  {r:"Americas",f:"🇧🇷",c:"#2a9d8f",t:"Rainforest restoration project passes a planting milestone",b:"Community groups report millions of native saplings now in the ground.",time:"31 min ago"},
+  {r:"Middle East",f:"🇦🇪",c:"#c77d0a",t:"Solar farm begins feeding power into the regional grid",b:"The plant is one of the largest of its kind in the region.",time:"38 min ago"},
+  {r:"Oceania",f:"🇳🇿",c:"#1d7a5f",t:"Island nations launch shared early-warning system for storms",b:"Sensors and phone alerts will cover remote communities.",time:"42 min ago"},
+  {r:"Africa",f:"🇳🇬",c:"#e4572e",t:"Mobile payment startups expand to more rural markets",b:"Agents in small towns now handle everyday transfers and bill payments.",time:"47 min ago"},
+  {r:"Asia",f:"🇮🇳",c:"#7b4b94",t:"Students celebrate record turnout for national science fair",b:"Projects ranged from water filters to low-cost medical devices.",time:"1 hr ago"},
+  {r:"Europe",f:"🇩🇪",c:"#3a7ca5",t:"Cities ban cars from historic centres on weekends",b:"Shops report mixed results as foot traffic rises.",time:"1 hr ago"},
+  {r:"Americas",f:"🇨🇦",c:"#2a9d8f",t:"Northern towns get faster internet through new satellite links",b:"Schools and clinics are first in line for the upgrade.",time:"2 hrs ago"}
+];
+var R=["World","Africa","Americas","Asia","Europe","Middle East","Oceania"];
+var sel="World",query="",on=false,timer=null,seen=0;
+var chips=document.getElementById("chips"),feed=document.getElementById("feed"),toast=document.getElementById("toast");
+var saved=[];try{saved=JSON.parse(localStorage.getItem("buzz-saved")||"[]")||[]}catch(e){}
+
+function filtered(){
+  return S.filter(function(s){
+    var regionMatch=sel==="World"||s.r===sel;
+    var hay=(s.t+" "+s.b+" "+s.r).toLowerCase();
+    return regionMatch&&(!query||hay.indexOf(query)>=0);
+  });
+}
+function bookmarkIcon(){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4V3Z"/></svg>'}
+function render(){
+  chips.innerHTML="";
+  R.forEach(function(n){var b=document.createElement("button");b.className="chip";b.textContent=n;b.setAttribute("aria-pressed",n===sel);b.onclick=function(){sel=n;document.getElementById("regionSelect").value=n;render()};chips.appendChild(b)});
+  var list=filtered();feed.innerHTML="";
+  document.getElementById("feedTitle").textContent=sel==="World"?"Around the world":sel;
+  document.getElementById("storyCount").textContent=list.length+(list.length===1?" story":" stories");
+  if(!list.length){feed.innerHTML='<div class="empty"><b>No stories found</b><br>Try another search or region.</div>';return}
+  list.forEach(function(s){
+    var el=document.createElement("article");el.className="story";el.style.setProperty("--c",s.c);
+    el.innerHTML='<div class="meta"><span class="flag">'+s.f+'</span><span class="region-name">'+s.r+'</span><span class="meta-time">'+(s.fresh?'<span class="new">New</span>':s.time)+'</span></div><h2></h2><p></p><button class="save" aria-label="Save story" title="Save story">'+bookmarkIcon()+'</button>';
+    el.querySelector("h2").textContent=s.t;el.querySelector("p").textContent=s.b;
+    var save=el.querySelector(".save");save.classList.toggle("active",saved.indexOf(s.t)>=0);
+    el.onclick=function(e){if(e.target.closest(".save"))return;el.classList.toggle("open")};
+    save.onclick=function(e){e.stopPropagation();var i=saved.indexOf(s.t);if(i>=0)saved.splice(i,1);else saved.push(s.t);save.classList.toggle("active",i<0);try{localStorage.setItem("buzz-saved",JSON.stringify(saved))}catch(err){}};
+    feed.appendChild(el);
+  });
+}
+
+var hide;
+function pop(s){
+  document.getElementById("tIc").textContent=s.f;
+  document.getElementById("tMeta").textContent="Buzz Nations · "+s.r;
+  document.getElementById("tHead").textContent=s.t;
+  toast.classList.add("show");
+  try{if(navigator.vibrate)navigator.vibrate([80,40,80])}catch(e){}
+  clearTimeout(hide);hide=setTimeout(function(){toast.classList.remove("show")},4500);
+  toast.onclick=function(){toast.classList.remove("show");S.forEach(function(x){x.fresh=false});s.fresh=true;sel=s.r;query="";document.getElementById("search").value="";document.getElementById("regionSelect").value=sel;render();var card=Array.from(feed.querySelectorAll(".story")).find(function(x){return x.querySelector("h2").textContent===s.t});if(card){card.classList.add("open");card.scrollIntoView({behavior:"smooth",block:"center"})}};
+}
+function next(){var s=S[seen%S.length];seen++;pop(s)}
+
+document.getElementById("alerts").onclick=function(){on=!on;this.setAttribute("aria-pressed",on);document.getElementById("alertText").textContent=on?"Alerts on":"Alerts off";clearInterval(timer);if(on){setTimeout(next,800);timer=setInterval(next,12000)}else toast.classList.remove("show")};
+document.getElementById("search").oninput=function(e){query=e.target.value.trim().toLowerCase();render()};
+var select=document.getElementById("regionSelect");R.forEach(function(n){var o=document.createElement("option");o.value=n;o.textContent=n==="World"?"All regions":n;select.appendChild(o)});select.value="World";select.onchange=function(){sel=this.value;render()};
+var theme=document.getElementById("theme"),savedTheme="";try{savedTheme=localStorage.getItem("buzz-theme")||""}catch(e){}
+if(savedTheme){document.documentElement.dataset.theme=savedTheme}
+else if(window.matchMedia&&window.matchMedia("(prefers-color-scheme:dark)").matches){document.documentElement.dataset.theme="dark"}
+theme.onclick=function(){var dark=document.documentElement.dataset.theme!=="dark";document.documentElement.dataset.theme=dark?"dark":"light";theme.setAttribute("aria-label",dark?"Switch to light theme":"Switch to dark theme");try{localStorage.setItem("buzz-theme",dark?"dark":"light")}catch(e){}};
+render();
+</script>
+</body>
+</html>
